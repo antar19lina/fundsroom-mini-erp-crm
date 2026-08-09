@@ -1,73 +1,276 @@
-# FundsRoom Mini ERP + CRM
+# \# FundsRoom Mini ERP + CRM
 
-A full-stack Mini ERP + CRM application for managing customers, products, inventory, stock movements, and sales challans with JWT authentication and role-based access control.
+# 
 
-## Project Overview
+# A mini ERP + CRM application for managing customers, products, inventory, stock movements, and sales challans with JWT-based authentication and role-based access control.
 
-FundsRoom Mini ERP + CRM provides an admin-style business operations portal with:
+# 
 
-- JWT-based authentication
-- Role-based access control
-- Customer CRM management
-- Product and inventory management
-- Stock movement tracking
-- Sales challan management
-- Draft and confirmed challans
-- Automatic challan numbering
-- Stock deduction on challan confirmation
-- Insufficient-stock protection
-- Search and filtering
-- REST APIs
-- PostgreSQL database using Prisma ORM
+# \## Features
 
----
+# 
 
-## Technology Stack
+# \### Authentication \& Roles
 
-### Frontend
+# 
 
-- React
-- Vite
-- JavaScript
-- CSS
-- Fetch API
+# The application supports four roles:
 
-### Backend
+# 
 
-- Node.js
-- Express.js
-- TypeScript
-- JWT
-- bcrypt
-- REST API
+# \- ADMIN
 
-### Database
+# \- SALES
 
-- PostgreSQL
-- Prisma ORM
-- Neon/PostgreSQL-compatible database
+# \- WAREHOUSE
 
-### Development Tools
+# \- ACCOUNTS
 
-- Git
-- GitHub
-- Postman
-- npm
+# 
 
----
+# Demo credentials:
 
-# Architecture
+# 
 
-```text
-React + Vite Frontend
-        |
-        | HTTP / REST API
-        v
-Express + TypeScript Backend
-        |
-        | JWT Authentication / RBAC
-        v
-Prisma ORM
-        |
-        v
-PostgreSQL Database
+# | Role | Email | Password |
+
+# |---|---|---|
+
+# | Admin | admin@fundsroom.com | Admin@123 |
+
+# | Sales | sales@fundsroom.com | Sales@123 |
+
+# | Warehouse | warehouse@fundsroom.com | Warehouse@123 |
+
+# | Accounts | accounts@fundsroom.com | Accounts@123 |
+
+# 
+
+# Passwords are stored using bcrypt hashing.
+
+# 
+
+# \---
+
+# 
+
+# \## Customer CRM
+
+# 
+
+# The customer module supports:
+
+# 
+
+# \- Create customers
+
+# \- Edit customers
+
+# \- Search customers
+
+# \- View customer records
+
+# \- Customer name
+
+# \- Email
+
+# \- Phone
+
+# \- Address
+
+# \- Created and updated timestamps
+
+# 
+
+# Customer creation and editing are restricted to Admin and Sales roles.
+
+# 
+
+# \---
+
+# 
+
+# \## Product \& Inventory Management
+
+# 
+
+# The product and inventory module supports:
+
+# 
+
+# \- Create products
+
+# \- Product SKU
+
+# \- Product name
+
+# \- Product description
+
+# \- Unit price
+
+# \- Current stock
+
+# \- Search by SKU or product name
+
+# \- Initial stock tracking
+
+# \- Stock IN
+
+# \- Stock OUT
+
+# \- Stock ADJUSTMENT
+
+# \- Stock movement records
+
+# 
+
+# Admin and Warehouse users can manage products and stock.
+
+# 
+
+# The API prevents stock from becoming negative.
+
+# 
+
+# \---
+
+# 
+
+# \## Sales Challans
+
+# 
+
+# The challan module supports:
+
+# 
+
+# \- Automatic challan number generation
+
+# \- Customer selection
+
+# \- Multiple products per challan
+
+# \- Quantity per product
+
+# \- Draft challans
+
+# \- Confirmed challans
+
+# \- Automatic stock deduction when confirmed
+
+# \- Insufficient-stock validation
+
+# \- Product snapshot data
+
+# \- Created-by user tracking
+
+# \- Creation timestamp
+
+# \- Confirmation timestamp
+
+# 
+
+# When a challan is confirmed, the system checks stock availability before deducting inventory.
+
+# 
+
+# If stock is insufficient, the API returns an appropriate error and stock is not reduced.
+
+# 
+
+# \---
+
+# 
+
+# \# Technology Stack
+
+# 
+
+# \## Frontend
+
+# 
+
+# \- React
+
+# \- Vite
+
+# \- Axios
+
+# \- JavaScript
+
+# \- CSS
+
+# 
+
+# \## Backend
+
+# 
+
+# \- Node.js
+
+# \- Express.js
+
+# \- TypeScript
+
+# \- JWT
+
+# \- bcrypt
+
+# \- Prisma ORM
+
+# 
+
+# \## Database
+
+# 
+
+# \- PostgreSQL
+
+# \- Neon PostgreSQL
+
+# 
+
+# \---
+
+# 
+
+# \# Architecture
+
+# 
+
+# ```text
+
+# React + Vite Frontend
+
+# &#x20;       |
+
+# &#x20;       | REST API
+
+# &#x20;       v
+
+# Express + Node.js Backend
+
+# &#x20;       |
+
+# &#x20;       +---- JWT Authentication
+
+# &#x20;       |
+
+# &#x20;       +---- Role Based Authorization
+
+# &#x20;       |
+
+# &#x20;       +---- Business Logic
+
+# &#x20;       |
+
+# &#x20;       v
+
+# &#x20;    Prisma ORM
+
+# &#x20;       |
+
+# &#x20;       v
+
+# &#x20;PostgreSQL / Neon
+
