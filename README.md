@@ -133,20 +133,30 @@ List endpoints support search/filter and pagination (`page`, `limit`).
 
 ## Postman
 
-Import [`docs/FundsRoom-API.postman_collection.json`](./docs/FundsRoom-API.postman_collection.json).
+Import [`postman/Mini_ERP_CRM_API.postman_collection.json`](./postman/Mini_ERP_CRM_API.postman_collection.json).
 
-- Collection variable `baseUrl` defaults to `http://localhost:5000`
-- Run **Authentication → Login** to populate `token`
+- Collection variables: `baseUrl` (default `http://localhost:5000`), `token`
+- Run **Login** first — the test script saves JWT into `token`
+- Includes health, customers, products, stock movement, challans, confirm, and insufficient-stock cases
+- Older copy also kept at `docs/FundsRoom-API.postman_collection.json`
 
 ## Deployment instructions
 
-Permanent free-tier options:
+The project is **deployment-ready**, but permanent hosting is **not deployed/verified from this environment** (no free-host credentials available here).
 
-1. Database: Neon / Supabase / Render Postgres
-2. Backend: Render / Railway / Fly.io (`backend` root, start with migrate + seed + `npm start`)
-3. Frontend: Vercel / Netlify (`frontend` root, set `VITE_API_URL`)
+### Required hosting connection (free tiers)
 
-Local setup is fully supported. Permanent cloud deployment is **not verified in this repository** unless live URLs are later added to `SUBMISSION.md` after a successful deploy.
+1. **Database** — create Postgres on Neon / Supabase / Render and set `DATABASE_URL`
+2. **Backend** — connect this GitHub repo to Render (Blueprint: [`render.yaml`](./render.yaml))
+   - Root: `backend`
+   - Build: `npm install && npx prisma generate && npx prisma migrate deploy`
+   - Start: `npm run seed && npm start`
+   - Set `JWT_SECRET`, `CORS_ORIGIN` to your frontend URL
+3. **Frontend** — connect `frontend/` to Vercel/Netlify
+   - Config: [`frontend/vercel.json`](./frontend/vercel.json)
+   - Env: `VITE_API_URL=https://<your-api-host>/api`
+
+Deployment is complete only after you connect the repository to those providers and verify the live URLs.
 
 ## Assumptions
 

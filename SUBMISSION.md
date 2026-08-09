@@ -7,15 +7,14 @@
 
 ## Live deployment status
 
-Local setup available; permanent deployment not verified.
+**Local setup available; permanent deployment not verified.**
 
-- **Live frontend URL:** not verified  
-- **Live backend URL:** not verified  
-- **Health endpoint (local):** `http://localhost:5000/api/health`
+Deployment requires connecting this repository to a free hosting provider (see README).  
+No live frontend/backend URLs are claimed here.
 
-Do not treat any temporary tunnel URLs as permanent hosting.
+- Health endpoint (local): `http://localhost:5000/api/health`
 
-## Test credentials
+## Test credentials (from seed)
 
 | Role | Email | Password |
 |------|-------|----------|
@@ -29,8 +28,10 @@ Do not treat any temporary tunnel URLs as permanent hosting.
 | Item | Location |
 |------|----------|
 | README | [`README.md`](./README.md) |
-| Postman collection | [`docs/FundsRoom-API.postman_collection.json`](./docs/FundsRoom-API.postman_collection.json) |
-| Screen recording | not present in this repository |
+| Postman collection | [`postman/Mini_ERP_CRM_API.postman_collection.json`](./postman/Mini_ERP_CRM_API.postman_collection.json) |
+| Render Blueprint | [`render.yaml`](./render.yaml) |
+| Vercel config | [`frontend/vercel.json`](./frontend/vercel.json) |
+| Screen recording | not present |
 
 ## Architecture summary
 
@@ -40,6 +41,6 @@ Modules: Auth/roles, Customers CRM (search/detail/follow-ups), Products/inventor
 
 ## Known limitations
 
-- Permanent cloud deployment URLs are not verified here.
+- Permanent cloud deployment URLs are not verified in this agent environment.
 - Optional bonuses (invoice PDF, S3 product images, AWS) are not implemented.
 - Frontend uses a single `App.jsx` admin shell (no React Router).
