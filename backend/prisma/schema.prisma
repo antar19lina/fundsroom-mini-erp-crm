@@ -1,0 +1,107 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  SALES
+  WAREHOUSE
+  ACCOUNTS
+}
+
+enum StockMovementType {
+  IN
+  OUT
+  ADJUSTMENT
+}
+
+enum ChallanStatus {
+  DRAFT
+  CONFIRMED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  challans     Challan[] @relation("CreatedChallans")
+}
+
+model Customer {
+  id          String   @id @default(cuid())
+  name        String
+  email       String?
+  phone       String?
+  address     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  challans    Challan[]
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  sku           String   @unique
+  name          String
+  description   String?
+  price         Decimal  @db.Decimal(12, 2)
+  stock         Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  stockMovements StockMovement[]
+  challanItems   ChallanItem[]
+}
+
+model StockMovement {
+  id          String             @id @default(cuid())
+  productId   String
+  type        StockMovementType
+  quantity    Int
+  reference   String?
+  createdAt   DateTime           @default(now())
+
+  product     Product            @relation(fields: [productId], references: [id])
+}
+
+model Challan {
+  id          String        @id @default(cuid())
+  challanNo   String        @unique
+  customerId  String
+  createdById String
+  status      ChallanStatus @default(DRAFT)
+  createdAt   DateTime      @default(now())
+  confirmedAt DateTime?
+
+  customer    Customer      @relation(fields: [customerId], references: [id])
+  createdBy   User          @relation("CreatedChallans", fields: [createdById], references: [id])
+  items       ChallanItem[]
+}
+
+model ChallanItem {
+  id             String   @id @default(cuid())
+  challanId      String
+  productId      String
+
+  quantity       Int
+  unitPrice      Decimal  @db.Decimal(12, 2)
+
+  productName    String
+  productSku     String
+
+  challan        Challan  @relation(fields: [challanId], references: [id], onDelete: Cascade)
+  product        Product  @relation(fields: [productId], references: [id])
+
+  @@index([challanId])
+  @@index([productId])
+}
