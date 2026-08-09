@@ -179,32 +179,25 @@ app.post("/api/auth/login", async (req, res) => {
 app.get("/api/customers", auth, async (req, res) => {
   try {
     const search = String(req.query.search || "");
+    const status = req.query.status as CustomerStatus | undefined;
 
     const customers = await prisma.customer.findMany({
-      where: search
-        ? {
-            OR: [
-              {
-                name: {
-                  contains: search,
-                  mode: "insensitive",
-                },
-              },
-              {
-                email: {
-                  contains: search,
-                  mode: "insensitive",
-                },
-              },
-              {
-                phone: {
-                  contains: search,
-                  mode: "insensitive",
-                },
-              },
-            ],
-          }
-        : undefined,
+      where: {
+        ...(search
+          ? {
+              OR: [
+                { name: { contains: search, mode: "insensitive" } },
+                { businessName: { contains: search, mode: "insensitive" } },
+                { email: { contains: search, mode: "insensitive" } },
+                { phone: { contains: search, mode: "insensitive" } },
+                { gstNumber: { contains: search, mode: "insensitive" } },
+              ],
+            }
+          : {}),
+        ...(status && Object.values(CustomerStatus).includes(status)
+          ? { status }
+          : {}),
+      },
       orderBy: {
         createdAt: "desc",
       },
@@ -213,9 +206,41 @@ app.get("/api/customers", auth, async (req, res) => {
     res.json(customers);
   } catch (error) {
     console.error(error);
-
     res.status(500).json({
       error: "Could not fetch customers",
+    });
+  }
+});
+
+app.get("/api/customers/:id", auth, async (req, res) => {
+  try {
+    const customer = await prisma.customer.findUnique({
+      where: {
+        id: req.params.id,
+      },
+      include: {
+        challans: {
+          include: {
+            items: true,
+          },
+          orderBy: {
+            createdAt: "desc",
+          },
+        },
+      },
+    });
+
+    if (!customer) {
+      return res.status(404).json({
+        error: "Customer not found",
+      });
+    }
+
+    res.json(customer);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      error: "Could not fetch customer",
     });
   }
 });
@@ -226,7 +251,18 @@ app.post(
   roles(Role.ADMIN, Role.SALES),
   async (req, res) => {
     try {
-      const { name, email, phone, address } = req.body;
+      const {
+        name,
+        businessName,
+        email,
+        phone,
+        address,
+        gstNumber,
+        type = CustomerType.CUSTOMER,
+        status = CustomerStatus.ACTIVE,
+        followUpDate,
+        notes,
+      } = req.body;
 
       if (!name?.trim()) {
         return res.status(400).json({
@@ -234,19 +270,38 @@ app.post(
         });
       }
 
+      if (!Object.values(CustomerType).includes(type)) {
+        return res.status(400).json({
+          error: "Invalid customer type",
+        });
+      }
+
+      if (!Object.values(CustomerStatus).includes(status)) {
+        return res.status(400).json({
+          error: "Invalid customer status",
+        });
+      }
+
       const customer = await prisma.customer.create({
         data: {
           name: name.trim(),
-          email,
-          phone,
-          address,
+          businessName: businessName?.trim() || null,
+          email: email || null,
+          phone: phone || null,
+          address: address || null,
+          gstNumber: gstNumber || null,
+          type,
+          status,
+          followUpDate: followUpDate
+            ? new Date(followUpDate)
+            : null,
+          notes: notes || null,
         },
       });
 
       res.status(201).json(customer);
     } catch (error) {
       console.error(error);
-
       res.status(500).json({
         error: "Could not create customer",
       });
@@ -260,17 +315,44 @@ app.put(
   roles(Role.ADMIN, Role.SALES),
   async (req, res) => {
     try {
+      const {
+        name,
+        businessName,
+        email,
+        phone,
+        address,
+        gstNumber,
+        type,
+        status,
+        followUpDate,
+        notes,
+      } = req.body;
+
       const customer = await prisma.customer.update({
         where: {
           id: req.params.id,
         },
-        data: req.body,
+        data: {
+          ...(name !== undefined && { name: name.trim() }),
+          ...(businessName !== undefined && { businessName }),
+          ...(email !== undefined && { email }),
+          ...(phone !== undefined && { phone }),
+          ...(address !== undefined && { address }),
+          ...(gstNumber !== undefined && { gstNumber }),
+          ...(type !== undefined && { type }),
+          ...(status !== undefined && { status }),
+          ...(followUpDate !== undefined && {
+            followUpDate: followUpDate
+              ? new Date(followUpDate)
+              : null,
+          }),
+          ...(notes !== undefined && { notes }),
+        },
       });
 
       res.json(customer);
     } catch (error) {
       console.error(error);
-
       res.status(404).json({
         error: "Customer not found",
       });
@@ -278,6 +360,232 @@ app.put(
   }
 );
 
+/* =========================
+   PRODUCTS
+========================= */
+
+app.get("/api/products", auth, async (req, res) => {
+  try {
+    const search = String(req.query.search || "");
+    const category = String(req.query.category || "");
+    const lowStock = req.query.lowStock === "true";
+
+    const products = await prisma.product.findMany({
+      where: {
+        ...(search
+          ? {
+              OR: [
+                {
+                  name: {
+                    contains: search,
+                    mode: "insensitive",
+                  },
+                },
+                {
+                  sku: {
+                    contains: search,
+                    mode: "insensitive",
+                  },
+                },
+                {
+                  description: {
+                    contains: search,
+                    mode: "insensitive",
+                  },
+                },
+              ],
+            }
+          : {}),
+        ...(category
+          ? {
+              category: {
+                equals: category,
+                mode: "insensitive",
+              },
+            }
+          : {}),
+        ...(lowStock
+          ? {
+              stock: {
+                lte: 0,
+              },
+            }
+          : {}),
+      },
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+
+    res.json(products);
+  } catch (error) {
+    console.error(error);
+
+    res.status(500).json({
+      error: "Could not fetch products",
+    });
+  }
+});
+
+app.get("/api/products/:id", auth, async (req, res) => {
+  try {
+    const product = await prisma.product.findUnique({
+      where: {
+        id: req.params.id,
+      },
+      include: {
+        stockMovements: {
+          orderBy: {
+            createdAt: "desc",
+          },
+          take: 20,
+        },
+      },
+    });
+
+    if (!product) {
+      return res.status(404).json({
+        error: "Product not found",
+      });
+    }
+
+    res.json(product);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({
+      error: "Could not fetch product",
+    });
+  }
+});
+
+app.post(
+  "/api/products",
+  auth,
+  roles(Role.ADMIN, Role.WAREHOUSE),
+  async (req: AuthRequest, res) => {
+    try {
+      const {
+        sku,
+        name,
+        description,
+        category,
+        price,
+        stock = 0,
+        minimumStock = 0,
+        warehouse,
+        location,
+      } = req.body;
+
+      if (!sku || !name || price === undefined) {
+        return res.status(400).json({
+          error: "sku, name and price are required",
+        });
+      }
+
+      const initialStock = Number(stock);
+      const minStock = Number(minimumStock);
+
+      if (
+        !Number.isInteger(initialStock) ||
+        initialStock < 0
+      ) {
+        return res.status(400).json({
+          error: "Stock must be a non-negative integer",
+        });
+      }
+
+      if (
+        !Number.isInteger(minStock) ||
+        minStock < 0
+      ) {
+        return res.status(400).json({
+          error: "Minimum stock must be a non-negative integer",
+        });
+      }
+
+      const product = await prisma.product.create({
+        data: {
+          sku,
+          name,
+          description: description || null,
+          category: category || null,
+          price: Number(price),
+          stock: initialStock,
+          minimumStock: minStock,
+          warehouse: warehouse || null,
+          location: location || null,
+        },
+      });
+
+      if (initialStock > 0) {
+        await prisma.stockMovement.create({
+          data: {
+            productId: product.id,
+            createdById: req.user!.id,
+            type: StockMovementType.IN,
+            quantity: initialStock,
+            reference: "Initial stock",
+            reason: "Initial inventory",
+          },
+        });
+      }
+
+      res.status(201).json(product);
+    } catch (error) {
+      console.error(error);
+
+      res.status(400).json({
+        error: "Could not create product. SKU may already exist.",
+      });
+    }
+  }
+);
+
+app.put(
+  "/api/products/:id",
+  auth,
+  roles(Role.ADMIN, Role.WAREHOUSE),
+  async (req, res) => {
+    try {
+      const {
+        sku,
+        name,
+        description,
+        category,
+        price,
+        minimumStock,
+        warehouse,
+        location,
+      } = req.body;
+
+      const product = await prisma.product.update({
+        where: {
+          id: req.params.id,
+        },
+        data: {
+          ...(sku !== undefined && { sku }),
+          ...(name !== undefined && { name }),
+          ...(description !== undefined && { description }),
+          ...(category !== undefined && { category }),
+          ...(price !== undefined && { price: Number(price) }),
+          ...(minimumStock !== undefined && {
+            minimumStock: Number(minimumStock),
+          }),
+          ...(warehouse !== undefined && { warehouse }),
+          ...(location !== undefined && { location }),
+        },
+      });
+
+      res.json(product);
+    } catch (error) {
+      console.error(error);
+
+      res.status(404).json({
+        error: "Product not found",
+      });
+    }
+  }
+);
 /* =========================
    PRODUCTS
 ========================= */
