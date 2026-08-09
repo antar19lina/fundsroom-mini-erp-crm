@@ -4,6 +4,9 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import {
   PrismaClient,
   Role,
+  CustomerType,
+  CustomerStatus,
+  StockMovementType,
 } from "../generated/prisma/client";
 
 dotenv.config();
@@ -65,7 +68,98 @@ async function main() {
     console.log(`Created/updated: ${user.email} (${user.role})`);
   }
 
-  console.log("\nAll demo users are ready.");
+  const admin = await prisma.user.findUniqueOrThrow({
+    where: { email: "admin@fundsroom.com" },
+  });
+
+  const customerDefs = [
+    {
+      name: "Ravi Sharma",
+      mobile: "9876543210",
+      email: "ravi@example.com",
+      businessName: "Sharma Traders",
+      gstNumber: "27AABCU9603R1ZM",
+      type: CustomerType.WHOLESALE,
+      address: "12 MG Road, Pune",
+      status: CustomerStatus.ACTIVE,
+      notes: "Prefers monthly bulk orders",
+    },
+    {
+      name: "Anita Desai",
+      mobile: "9123456780",
+      email: "anita@example.com",
+      businessName: "Desai Retail Mart",
+      type: CustomerType.RETAIL,
+      address: "45 FC Road, Mumbai",
+      status: CustomerStatus.LEAD,
+      notes: "Interested in kitchenware",
+    },
+  ];
+
+  for (const c of customerDefs) {
+    const existing = await prisma.customer.findFirst({
+      where: { mobile: c.mobile },
+    });
+    if (!existing) {
+      await prisma.customer.create({ data: c });
+    }
+  }
+
+  const productDefs = [
+    {
+      sku: "SKU-BOTTLE-1L",
+      name: "Steel Water Bottle 1L",
+      category: "Kitchen",
+      price: 249,
+      stock: 120,
+      minimumStock: 20,
+      warehouse: "WH-A",
+      location: "A1",
+    },
+    {
+      sku: "SKU-TOTE-01",
+      name: "Cotton Tote Bag",
+      category: "Apparel",
+      price: 149,
+      stock: 80,
+      minimumStock: 15,
+      warehouse: "WH-B",
+      location: "B2",
+    },
+  ];
+
+  for (const p of productDefs) {
+    const product = await prisma.product.upsert({
+      where: { sku: p.sku },
+      update: {
+        name: p.name,
+        category: p.category,
+        price: p.price,
+        minimumStock: p.minimumStock,
+        warehouse: p.warehouse,
+        location: p.location,
+      },
+      create: p,
+    });
+
+    const moves = await prisma.stockMovement.count({
+      where: { productId: product.id },
+    });
+    if (moves === 0 && p.stock > 0) {
+      await prisma.stockMovement.create({
+        data: {
+          productId: product.id,
+          createdById: admin.id,
+          type: StockMovementType.IN,
+          quantity: p.stock,
+          reason: "Initial stock seed",
+          reference: "SEED",
+        },
+      });
+    }
+  }
+
+  console.log("\nAll demo users and sample data are ready.");
 }
 
 main()

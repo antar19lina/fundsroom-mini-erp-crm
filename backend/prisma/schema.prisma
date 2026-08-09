@@ -15,14 +15,15 @@ enum Role {
 }
 
 enum CustomerType {
-  CUSTOMER
-  LEAD
+  RETAIL
+  WHOLESALE
+  DISTRIBUTOR
 }
 
 enum CustomerStatus {
+  LEAD
   ACTIVE
   INACTIVE
-  LEAD
 }
 
 enum StockMovementType {
@@ -46,93 +47,118 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  challans     Challan[] @relation("CreatedChallans")
+  challans       Challan[]       @relation("CreatedChallans")
   stockMovements StockMovement[] @relation("CreatedStockMovements")
+  followUps      FollowUpNote[]  @relation("CreatedFollowUps")
 }
 
 model Customer {
   id           String         @id @default(cuid())
   name         String
-  businessName String?
+  businessName String
   email        String?
-  phone        String?
+  mobile       String?
   address      String?
   gstNumber    String?
-  type         CustomerType   @default(CUSTOMER)
-  status       CustomerStatus @default(ACTIVE)
+  type         CustomerType   @default(RETAIL)
+  status       CustomerStatus @default(LEAD)
   followUpDate DateTime?
   notes        String?
   createdAt    DateTime       @default(now())
   updatedAt    DateTime       @updatedAt
 
-  challans     Challan[]
+  challans  Challan[]
+  followUps FollowUpNote[]
+
+  @@index([name])
+  @@index([mobile])
+  @@index([businessName])
+  @@index([status])
+}
+
+model FollowUpNote {
+  id          String    @id @default(cuid())
+  customerId  String
+  note        String
+  followUpAt  DateTime?
+  createdById String
+  createdAt   DateTime  @default(now())
+
+  customer  Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  createdBy User     @relation("CreatedFollowUps", fields: [createdById], references: [id])
+
+  @@index([customerId])
 }
 
 model Product {
-  id            String   @id @default(cuid())
-  sku           String   @unique
-  name          String
-  description   String?
-  category      String?
-  price         Decimal  @db.Decimal(12, 2)
-  stock         Int      @default(0)
-  minimumStock  Int      @default(0)
-  warehouse     String?
-  location      String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  id           String   @id @default(cuid())
+  sku          String   @unique
+  name         String
+  description  String?
+  category     String?
+  price        Decimal  @db.Decimal(12, 2)
+  stock        Int      @default(0)
+  minimumStock Int      @default(0)
+  warehouse    String?
+  location     String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 
   stockMovements StockMovement[]
   challanItems   ChallanItem[]
+
+  @@index([name])
+  @@index([category])
 }
 
 model StockMovement {
-  id          String             @id @default(cuid())
+  id          String            @id @default(cuid())
   productId   String
   createdById String?
   type        StockMovementType
   quantity    Int
   reference   String?
   reason      String?
-  createdAt   DateTime           @default(now())
+  createdAt   DateTime          @default(now())
 
-  product     Product            @relation(fields: [productId], references: [id])
-  createdBy   User?              @relation("CreatedStockMovements", fields: [createdById], references: [id])
+  product   Product @relation(fields: [productId], references: [id])
+  createdBy User?   @relation("CreatedStockMovements", fields: [createdById], references: [id])
 
   @@index([productId])
   @@index([createdAt])
 }
 
 model Challan {
-  id          String        @id @default(cuid())
-  challanNo   String        @unique
-  customerId  String
-  createdById String
-  status      ChallanStatus @default(DRAFT)
-  createdAt   DateTime      @default(now())
-  confirmedAt DateTime?
-  cancelledAt DateTime?
+  id            String        @id @default(cuid())
+  challanNo     String        @unique
+  customerId    String
+  createdById   String
+  status        ChallanStatus @default(DRAFT)
+  totalQuantity Int           @default(0)
+  createdAt     DateTime      @default(now())
+  confirmedAt   DateTime?
+  cancelledAt   DateTime?
 
-  customer    Customer      @relation(fields: [customerId], references: [id])
-  createdBy   User          @relation("CreatedChallans", fields: [createdById], references: [id])
-  items       ChallanItem[]
+  customer  Customer      @relation(fields: [customerId], references: [id])
+  createdBy User          @relation("CreatedChallans", fields: [createdById], references: [id])
+  items     ChallanItem[]
 
   @@index([customerId])
   @@index([createdAt])
+  @@index([status])
 }
 
 model ChallanItem {
-  id          String   @id @default(cuid())
+  id          String  @id @default(cuid())
   challanId   String
   productId   String
   quantity    Int
-  unitPrice   Decimal  @db.Decimal(12, 2)
-
+  unitPrice   Decimal @db.Decimal(12, 2)
   productName String
   productSku  String
 
-  challan     Challan  @relation(fields: [challanId], references: [id], onDelete: Cascade)
-  product     Product  @relation(fields: [productId], references: [id])
+  challan Challan @relation(fields: [challanId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
 
   @@index([challanId])
   @@index([productId])
