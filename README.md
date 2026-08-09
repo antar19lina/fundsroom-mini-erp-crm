@@ -1,72 +1,223 @@
-# FundsRoom Mini ERP + CRM
+# FundsRoom — Mini ERP + CRM Operations Portal
 
-Wholesale/distribution operations portal with JWT role-based access, customer CRM, product inventory + stock movement logs, and sales challans.
+Full-stack wholesale / distribution operations portal for internal teams (Sales, Warehouse, Accounts, Admin).
+
+This repository is the project documentation and source for the Full Stack Developer case study:
+
+- Authentication with JWT and role-based access
+- Customer CRM
+- Product & inventory with stock movement log
+- Sales challans with stock safety rules
+- REST APIs, Postman collection, and local + free-tier deployment docs
+
+**Repository:** [https://github.com/antar19lina/fundsroom-mini-erp-crm](https://github.com/antar19lina/fundsroom-mini-erp-crm)
+
+---
+
+## Table of contents
+
+1. [Architecture](#architecture)
+2. [Tech stack](#tech-stack)
+3. [Features](#features)
+4. [Repository structure](#repository-structure)
+5. [Prerequisites](#prerequisites)
+6. [Environment variables](#environment-variables)
+7. [Database setup](#database-setup)
+8. [Backend setup](#backend-setup)
+9. [Frontend setup](#frontend-setup)
+10. [How to run locally](#how-to-run-locally)
+11. [Seed / demo users](#seed--demo-users)
+12. [API overview](#api-overview)
+13. [Postman collection](#postman-collection)
+14. [Deployment](#deployment)
+15. [Business rules](#business-rules)
+16. [Assumptions](#assumptions)
+17. [Known limitations](#known-limitations)
+
+---
 
 ## Architecture
 
+```text
+┌─────────────────────┐
+│  React Admin UI     │
+│  (Vite Frontend)    │
+└──────────┬──────────┘
+           │ REST JSON + Bearer JWT
+           ▼
+┌─────────────────────┐
+│  Express API        │
+│  Node.js + TS       │
+│  Auth / RBAC / CRUD │
+└──────────┬──────────┘
+           │ Prisma ORM
+           ▼
+┌─────────────────────┐
+│  PostgreSQL         │
+└─────────────────────┘
 ```
-frontend (React + Vite)
-        │  REST + JWT
-        ▼
-backend (Node.js + Express + TypeScript)
-        │  Prisma ORM
-        ▼
-PostgreSQL
-```
+
+### Short explanation
+
+| Layer | Responsibility |
+|-------|----------------|
+| Frontend | Login, dashboard, customers, products, stock log, sales challans |
+| Backend | JWT auth, role checks, validation, business rules, REST endpoints |
+| Database | Users, customers, follow-ups, products, stock movements, challans |
+
+### Roles
+
+| Role | Typical access |
+|------|----------------|
+| `ADMIN` | Full access |
+| `SALES` | Customers, challans, product view |
+| `WAREHOUSE` | Products, stock movements |
+| `ACCOUNTS` | Read customers/products/challans; cancel challan |
+
+---
 
 ## Tech stack
 
-- Backend: Node.js, Express, TypeScript, Prisma, PostgreSQL, JWT, bcrypt
-- Frontend: React, Vite, JavaScript
-- Database: PostgreSQL
-- API docs: Postman collection in `docs/`
+### Backend
+- Node.js
+- TypeScript
+- Express.js
+- Prisma ORM
+- PostgreSQL
+- JWT (`jsonwebtoken`)
+- bcrypt password hashing
+
+### Frontend
+- React
+- Vite
+- HTML / CSS / JavaScript
+- Responsive admin-style UI
+
+### Tooling / docs
+- Prisma migrations
+- Seed script for demo users
+- Postman collection
+- Render Blueprint (`render.yaml`)
+- Vercel config (`frontend/vercel.json`)
+
+---
+
+## Features
+
+### 1. Authentication & roles
+- Login with email + password
+- JWT returned on success
+- Protected API routes
+- Role-based authorization
+
+### 2. Customer CRM
+Each customer supports:
+- Name, mobile, email
+- Business name
+- GST number (optional)
+- Type: Retail / Wholesale / Distributor
+- Address
+- Status: Lead / Active / Inactive
+- Follow-up date, notes
+
+Supported actions:
+- Add / edit / search
+- Customer detail view
+- Follow-up notes
+
+### 3. Product & inventory
+Each product supports:
+- Name, SKU, category
+- Unit price
+- Current stock
+- Minimum stock alert
+- Warehouse / location
+
+Supported actions:
+- Add / edit product
+- Stock IN / OUT movement
+- Movement log (product, quantity, type, reason, created by, timestamp)
+
+### 4. Sales challans
+- Select customer
+- Add multiple products with quantities
+- Auto-generated challan number (`CH-00001`, …)
+- Status: Draft / Confirmed / Cancelled
+- Stores product snapshot (name, SKU, unit price), not only product ID
+- Confirm reduces stock
+- Stock never goes negative
+- Insufficient stock returns HTTP `409` with a clear error
+
+---
 
 ## Repository structure
 
-```
-backend/          Express API + Prisma schema/migrations/seed
-frontend/         React admin UI
-docs/             Postman collection
-README.md
-SUBMISSION.md
+```text
+fundsroom-mini-erp-crm/
+├── backend/
+│   ├── prisma/
+│   │   ├── migrations/          # Database migrations
+│   │   └── schema.prisma        # Data model
+│   ├── src/
+│   │   ├── server.ts            # Express API
+│   │   └── seed.ts              # Demo users + sample data
+│   ├── .env.example
+│   └── package.json
+├── frontend/
+│   ├── src/
+│   │   ├── App.jsx              # Admin UI
+│   │   └── ...
+│   ├── vercel.json
+│   ├── .env.example
+│   └── package.json
+├── postman/
+│   └── Mini_ERP_CRM_API.postman_collection.json
+├── docs/
+│   └── FundsRoom-API.postman_collection.json
+├── render.yaml                  # Render Blueprint (API + Postgres)
+├── README.md                    # This documentation
+└── SUBMISSION.md                # Submission checklist
 ```
 
-## Test credentials
+---
 
-| Role | Email | Password |
-|------|-------|----------|
-| Admin | `admin@fundsroom.com` | `Admin@123` |
-| Sales | `sales@fundsroom.com` | `Sales@123` |
-| Warehouse | `warehouse@fundsroom.com` | `Warehouse@123` |
-| Accounts | `accounts@fundsroom.com` | `Accounts@123` |
+## Prerequisites
+
+- Node.js **20+**
+- npm
+- PostgreSQL **14+** (local) **or** a free hosted Postgres (Neon / Supabase / Render)
+
+---
 
 ## Environment variables
 
-Copy examples (never commit real secrets):
+Never commit real secrets. Use the example files:
 
 ```bash
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
 ```
 
-**Backend**
+### Backend (`backend/.env`)
 
-| Variable | Purpose |
-|----------|---------|
-| `DATABASE_URL` | PostgreSQL connection string |
-| `JWT_SECRET` | JWT signing secret |
-| `PORT` | API port (default `5000`) |
-| `CORS_ORIGIN` | Allowed frontend origin(s) |
+| Variable | Required | Description | Example |
+|----------|----------|-------------|---------|
+| `DATABASE_URL` | Yes | PostgreSQL connection string | `postgresql://USER:PASSWORD@HOST:5432/fundsroom?schema=public` |
+| `JWT_SECRET` | Yes | Secret used to sign JWTs | long random string |
+| `PORT` | No | API port | `5000` |
+| `CORS_ORIGIN` | No | Allowed frontend origin(s), comma-separated | `http://localhost:5173` |
 
-**Frontend**
+### Frontend (`frontend/.env`)
 
-| Variable | Purpose |
-|----------|---------|
-| `VITE_API_URL` | API base URL, e.g. `http://localhost:5000/api` |
+| Variable | Required | Description | Example |
+|----------|----------|-------------|---------|
+| `VITE_API_URL` | Yes | Backend API base URL | `http://localhost:5000/api` |
+
+---
 
 ## Database setup
 
-1. Create a PostgreSQL database (local or Neon/Supabase/Render).
+1. Create a PostgreSQL database named e.g. `fundsroom`.
 2. Put the connection string in `backend/.env` as `DATABASE_URL`.
 3. From `backend/`:
 
@@ -77,11 +228,23 @@ npx prisma migrate deploy
 npm run seed
 ```
 
+Equivalent helper:
+
+```bash
+npm run db:setup
+```
+
+This applies migrations and seeds demo users / sample data.
+
+---
+
 ## Backend setup
 
 ```bash
 cd backend
-cp .env.example .env   # then edit values
+cp .env.example .env
+# Edit DATABASE_URL and JWT_SECRET
+
 npm install
 npx prisma generate
 npx prisma migrate deploy
@@ -89,84 +252,237 @@ npm run seed
 npm run dev
 ```
 
-API: `http://localhost:5000`  
-Health: `GET /api/health`
+| Item | URL |
+|------|-----|
+| API server | `http://localhost:5000` |
+| Health check | `GET http://localhost:5000/api/health` |
+| API base | `http://localhost:5000/api` |
+
+Production-style start:
+
+```bash
+npm start
+```
+
+---
 
 ## Frontend setup
 
 ```bash
 cd frontend
 cp .env.example .env
+# Ensure VITE_API_URL=http://localhost:5000/api
+
 npm install
 npm run dev
 ```
 
-UI: `http://localhost:5173`
+| Item | URL |
+|------|-----|
+| Admin UI | `http://localhost:5173` |
+
+Build for production:
+
+```bash
+npm run build
+npm run preview
+```
+
+---
 
 ## How to run locally
 
-1. Start PostgreSQL and configure `backend/.env`.
-2. Run migrations + seed (creates demo users).
-3. Start backend (`npm run dev` in `backend`).
-4. Start frontend (`npm run dev` in `frontend`).
-5. Login with any role credential above.
+End-to-end local flow:
 
-## API information
+1. Start PostgreSQL and set `backend/.env`.
+2. In `backend/`: install → migrate → seed → `npm run dev`.
+3. In `frontend/`: install → `npm run dev`.
+4. Open `http://localhost:5173`.
+5. Login with a seeded role (below).
+6. Optional: import Postman collection and call `http://localhost:5000/api`.
 
-Main endpoints:
+---
 
-- `POST /api/auth/login`
-- `GET /api/auth/me`
-- `GET /api/dashboard`
-- `GET/POST /api/customers`
-- `GET/PUT /api/customers/:id`
-- `POST /api/customers/:id/follow-ups`
-- `GET/POST /api/products`
-- `PUT /api/products/:id`
-- `POST /api/products/:id/stock`
-- `GET /api/products/movements`
-- `GET/POST /api/challans`
-- `POST /api/challans/:id/confirm`
-- `POST /api/challans/:id/cancel`
+## Seed / demo users
 
-List endpoints support search/filter and pagination (`page`, `limit`).
+Created by `backend/src/seed.ts` (`npm run seed`):
 
-## Postman
+| Role | Email | Password |
+|------|-------|----------|
+| Admin | `admin@fundsroom.com` | `Admin@123` |
+| Sales | `sales@fundsroom.com` | `Sales@123` |
+| Warehouse | `warehouse@fundsroom.com` | `Warehouse@123` |
+| Accounts | `accounts@fundsroom.com` | `Accounts@123` |
 
-Import [`postman/Mini_ERP_CRM_API.postman_collection.json`](./postman/Mini_ERP_CRM_API.postman_collection.json).
+Sample customers and products are also seeded for quick demos.
 
-- Collection variables: `baseUrl` (default `http://localhost:5000`), `token`
-- Run **Login** first — the test script saves JWT into `token`
-- Includes health, customers, products, stock movement, challans, confirm, and insufficient-stock cases
-- Older copy also kept at `docs/FundsRoom-API.postman_collection.json`
+---
 
-## Deployment instructions
+## API overview
 
-The project is **deployment-ready**, but permanent hosting is **not deployed/verified from this environment** (no free-host credentials available here).
+All business routes (except login/health) require:
 
-### Required hosting connection (free tiers)
+```http
+Authorization: Bearer <JWT>
+```
 
-1. **Database** — create Postgres on Neon / Supabase / Render and set `DATABASE_URL`
-2. **Backend** — connect this GitHub repo to Render (Blueprint: [`render.yaml`](./render.yaml))
-   - Root: `backend`
-   - Build: `npm install && npx prisma generate && npx prisma migrate deploy`
-   - Start: `npm run seed && npm start`
-   - Set `JWT_SECRET`, `CORS_ORIGIN` to your frontend URL
-3. **Frontend** — connect `frontend/` to Vercel/Netlify
-   - Config: [`frontend/vercel.json`](./frontend/vercel.json)
-   - Env: `VITE_API_URL=https://<your-api-host>/api`
+### Auth
+| Method | Path | Description |
+|--------|------|-------------|
+| `POST` | `/api/auth/login` | Login → `{ token, user }` |
+| `GET` | `/api/auth/me` | Current user profile |
 
-Deployment is complete only after you connect the repository to those providers and verify the live URLs.
+### Customers
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/api/customers` | List (search/filter + pagination) |
+| `GET` | `/api/customers/:id` | Detail + follow-ups |
+| `POST` | `/api/customers` | Create |
+| `PUT` | `/api/customers/:id` | Update |
+| `POST` | `/api/customers/:id/follow-ups` | Add follow-up note |
+
+### Products & stock
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/api/products` | List (search/filter + pagination) |
+| `GET` | `/api/products/:id` | Detail + recent movements |
+| `POST` | `/api/products` | Create |
+| `PUT` | `/api/products/:id` | Update |
+| `POST` | `/api/products/:id/stock` | Stock IN/OUT |
+| `GET` | `/api/products/movements` | Stock movement log |
+
+### Sales challans
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/api/challans` | List |
+| `GET` | `/api/challans/:id` | Detail |
+| `POST` | `/api/challans` | Create (`DRAFT` or `CONFIRMED`) |
+| `POST` | `/api/challans/:id/confirm` | Confirm draft → reduce stock |
+| `POST` | `/api/challans/:id/cancel` | Cancel (restores stock if confirmed) |
+
+### Health / dashboard
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET` | `/api/health` | Service health |
+| `GET` | `/api/dashboard` | Summary stats |
+
+Query helpers used by list endpoints:
+- `search`
+- `status` / `type` / `category` / `lowStock` where applicable
+- `page`, `limit` (pagination)
+
+Example login:
+
+```bash
+curl -X POST http://localhost:5000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@fundsroom.com","password":"Admin@123"}'
+```
+
+---
+
+## Postman collection
+
+Primary collection (use this for submission / API documentation):
+
+[`postman/Mini_ERP_CRM_API.postman_collection.json`](./postman/Mini_ERP_CRM_API.postman_collection.json)
+
+### How to use
+1. Import the file into Postman.
+2. Collection variables:
+   - `baseUrl` → `http://localhost:5000` (or your deployed API host)
+   - `token` → filled automatically by the **Login** request test script
+3. Run **Login** first.
+4. Run authenticated requests (customers, products, stock, challans).
+
+Included requests:
+- Health check
+- Login
+- Authenticated customer GET
+- Create / update customer
+- Products GET / create
+- Stock movement
+- Get / create / confirm challan
+- Insufficient-stock error case
+
+---
+
+## Deployment
+
+AWS deployment is **optional/bonus** per the assignment. Free hosting is acceptable.
+
+The repo is **deployment-ready**. Live production URLs are only valid after you connect this GitHub repository to a provider and verify them yourself.
+
+### Recommended free stack
+
+| Layer | Options |
+|-------|---------|
+| Frontend | Vercel, Netlify, Render Static |
+| Backend | Render, Railway, Fly.io |
+| Database | Neon, Supabase, Render Postgres |
+
+### Backend on Render (Blueprint included)
+
+File: [`render.yaml`](./render.yaml)
+
+1. Open Render → **New** → **Blueprint**.
+2. Connect `antar19lina/fundsroom-mini-erp-crm`.
+3. Set:
+   - `JWT_SECRET` (strong random value)
+   - `CORS_ORIGIN` = your frontend URL
+4. After deploy, test: `https://<your-api>/api/health`
+
+Suggested commands (also in Blueprint):
+- Build: `npm install && npx prisma generate && npx prisma migrate deploy`
+- Start: `npm run seed && npm start`
+
+### Frontend on Vercel
+
+File: [`frontend/vercel.json`](./frontend/vercel.json)
+
+1. Import the repo in Vercel.
+2. Root directory: `frontend`
+3. Build: `npm install && npm run build`
+4. Output: `dist`
+5. Environment variable:
+   - `VITE_API_URL=https://<your-backend-host>/api`
+
+### How environment variables are managed in deploy
+- Secrets stay in the host dashboard (Render / Vercel / Neon).
+- Do **not** commit `.env` files.
+- Only `.env.example` files are versioned as templates.
+
+---
+
+## Business rules
+
+1. Confirming a challan reduces stock inside a database transaction.
+2. Stock cannot become negative.
+3. Insufficient stock returns a clear API error (`409`).
+4. Challan line items store product snapshot fields (`productName`, `productSku`, `unitPrice`).
+5. Cancelling a **confirmed** challan restores stock and writes an IN movement.
+6. Protected APIs require a valid JWT; role checks enforce permissions.
+
+---
 
 ## Assumptions
 
-- Product unit price is stored as `price`; current stock as `stock`; min alert as `minimumStock`.
-- Warehouse/location are string fields on the product (single-location model).
-- Stock movement types used by the assignment flow are `IN` and `OUT` (`ADJUSTMENT` remains in schema for compatibility).
-- Invoice PDF / S3 image upload are optional bonuses and not implemented.
+- One logical warehouse model using product `warehouse` / `location` strings (not multi-warehouse entities).
+- Product unit price field name in DB/API is `price`; stock field is `stock`; min alert is `minimumStock`.
+- Assignment stock movement types used in the UI/API flow are `IN` and `OUT`.
+- Optional bonuses (invoice PDF export, AWS S3 image upload, full AWS infra) are not required for the core submission.
+
+---
 
 ## Known limitations
 
-- Permanent live hosting URLs are not verified in this repo by default.
-- Frontend is a single-page admin UI (no React Router).
-- Low-stock product filtering for `lowStock=true` is applied after fetch for accuracy against `minimumStock`.
+- Permanent live hosting URLs are not claimed in this README unless separately verified after deploy.
+- Frontend is a single-page admin shell (no React Router).
+- Bonus features (Docker Compose, GitHub Actions CD, invoice PDF, S3 uploads, AWS) are not implemented unless added later.
+- Free-tier hosts may sleep / cold-start; local setup remains the reliable demo path.
+
+---
+
+## License
+
+Student / assignment project — for evaluation use.
