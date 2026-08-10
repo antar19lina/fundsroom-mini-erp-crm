@@ -1,4 +1,3 @@
-````markdown
 # FundsRoom Mini ERP + CRM
 
 ## Project Documentation
