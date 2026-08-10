@@ -501,6 +501,98 @@ Production settings used:
 
 ---
 
+## Live Submission & Verification
+
+The application has been deployed and verified using free-tier cloud services.
+
+### Production URLs
+
+| Component             | Verified URL                                          |
+| --------------------- | ----------------------------------------------------- |
+| **Frontend**          | https://fundsroom-mini-erp-crm.vercel.app             |
+| **Backend API**       | https://fundsroom-api-wszk.onrender.com               |
+| **API Base**          | https://fundsroom-api-wszk.onrender.com/api           |
+| **Health Check**      | https://fundsroom-api-wszk.onrender.com/api/health    |
+| **GitHub Repository** | https://github.com/antar19lina/fundsroom-mini-erp-crm |
+
+### Production Database
+
+**Neon PostgreSQL** — `fundsroom-erp-crm`
+
+The production database has been migrated and seeded. Database credentials and other secrets are managed through the hosting provider environment variables and are not committed to the repository.
+
+### Demo Login Credentials
+
+| Role      | Email                     | Password        |
+| --------- | ------------------------- | --------------- |
+| Admin     | `admin@fundsroom.com`     | `Admin@123`     |
+| Sales     | `sales@fundsroom.com`     | `Sales@123`     |
+| Warehouse | `warehouse@fundsroom.com` | `Warehouse@123` |
+| Accounts  | `accounts@fundsroom.com`  | `Accounts@123`  |
+
+### Production Verification
+
+The deployed application was verified for:
+
+* JWT authentication and login
+* Role-based access control
+* Admin, Sales, Warehouse and Accounts roles
+* Customer creation, editing, searching and follow-ups
+* Product creation and editing
+* Stock IN / OUT operations
+* Stock movement history
+* Sales challan creation
+* Draft and Confirmed challans
+* Automatic challan number generation
+* Stock reduction after challan confirmation
+* Insufficient-stock protection with HTTP `409`
+* Product snapshot data in challans
+* Frontend-to-backend connectivity
+* REST API health check
+* Postman API collection
+
+### API Documentation
+
+The primary Postman collection included with the project is:
+
+`postman/Mini_ERP_CRM_API.postman_collection.json`
+
+It contains authentication, customer, product, inventory, stock movement and sales challan API requests, including the insufficient-stock validation scenario.
+
+### Assignment Submission Checklist
+
+* [x] GitHub repository
+* [x] Live frontend deployment
+* [x] Live backend API deployment
+* [x] Production PostgreSQL database
+* [x] JWT authentication
+* [x] Role-based access control
+* [x] Customer CRM module
+* [x] Product and inventory module
+* [x] Stock movement tracking
+* [x] Sales challan module
+* [x] REST APIs
+* [x] Input validation and HTTP error handling
+* [x] Stock safety business rules
+* [x] Postman collection
+* [x] README documentation
+* [x] Production deployment verification
+
+### Bonus Features
+
+The following assignment bonus features were not implemented:
+
+* AWS infrastructure deployment
+* AWS S3 product image upload
+* Invoice PDF export
+* Docker setup
+* GitHub Actions deployment
+
+AWS deployment is optional according to the assignment requirements.
+
+---
+
 ## License
 
 Student / assignment project — for evaluation use.
+
