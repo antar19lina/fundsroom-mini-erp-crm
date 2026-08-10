@@ -12,6 +12,16 @@ This repository is the project documentation and source for the Full Stack Devel
 
 **Repository:** [https://github.com/antar19lina/fundsroom-mini-erp-crm](https://github.com/antar19lina/fundsroom-mini-erp-crm)
 
+### Live URLs (verified)
+
+| Item | URL |
+|------|-----|
+| Frontend | https://fundsroom-mini-erp-crm.vercel.app |
+| Backend | https://fundsroom-api-wszk.onrender.com |
+| Health | https://fundsroom-api-wszk.onrender.com/api/health |
+| API base | https://fundsroom-api-wszk.onrender.com/api |
+| Database | Neon Postgres project `fundsroom-erp-crm` |
+
 ---
 
 ## Table of contents
@@ -390,7 +400,7 @@ Primary collection (use this for submission / API documentation):
 ### How to use
 1. Import the file into Postman.
 2. Collection variables:
-   - `baseUrl` → `http://localhost:5000` (or your deployed API host)
+   - `baseUrl` → `https://fundsroom-api-wszk.onrender.com` (or `http://localhost:5000` for local)
    - `token` → filled automatically by the **Login** request test script
 3. Run **Login** first.
 4. Run authenticated requests (customers, products, stock, challans).
@@ -409,9 +419,17 @@ Included requests:
 
 ## Deployment
 
-AWS deployment is **optional/bonus** per the assignment. Free hosting is acceptable.
+AWS deployment is **optional/bonus** per the assignment. Free hosting is used for this submission.
 
-The repo is **deployment-ready**. Live production URLs are only valid after you connect this GitHub repository to a provider and verify them yourself.
+### Current production stack (verified)
+
+| Layer | Provider | URL / resource |
+|-------|----------|----------------|
+| Frontend | Vercel | https://fundsroom-mini-erp-crm.vercel.app |
+| Backend | Render (`fundsroom-api`) | https://fundsroom-api-wszk.onrender.com |
+| Database | Neon (`fundsroom-erp-crm`) | PostgreSQL (connection string in Render env only) |
+
+Health check: `GET https://fundsroom-api-wszk.onrender.com/api/health` → `{"status":"ok",...}`
 
 ### Recommended free stack
 
@@ -425,27 +443,28 @@ The repo is **deployment-ready**. Live production URLs are only valid after you 
 
 File: [`render.yaml`](./render.yaml)
 
+This deployment uses:
+- Root directory: `backend`
+- Build: `npm install && npx prisma generate && npx prisma migrate deploy`
+- Start: `npm start`
+- Health check: `/api/health`
+- Env: `DATABASE_URL` (Neon), `JWT_SECRET`, `CORS_ORIGIN` (Vercel URL), `PORT=10000`, `NODE_ENV=production`
+
+To recreate from Blueprint:
 1. Open Render → **New** → **Blueprint**.
 2. Connect `antar19lina/fundsroom-mini-erp-crm`.
-3. Set:
-   - `JWT_SECRET` (strong random value)
-   - `CORS_ORIGIN` = your frontend URL
-4. After deploy, test: `https://<your-api>/api/health`
-
-Suggested commands (also in Blueprint):
-- Build: `npm install && npx prisma generate && npx prisma migrate deploy`
-- Start: `npm run seed && npm start`
+3. Point `DATABASE_URL` at Neon (or use the Blueprint Postgres) and set `CORS_ORIGIN` to the frontend URL.
 
 ### Frontend on Vercel
 
 File: [`frontend/vercel.json`](./frontend/vercel.json)
 
-1. Import the repo in Vercel.
-2. Root directory: `frontend`
-3. Build: `npm install && npm run build`
-4. Output: `dist`
-5. Environment variable:
-   - `VITE_API_URL=https://<your-backend-host>/api`
+Production settings used:
+- Root directory: `frontend`
+- Build: `npm run build`
+- Output: `dist`
+- Env: `VITE_API_URL=https://fundsroom-api-wszk.onrender.com/api`
+- Node.js: `22.x`
 
 ### How environment variables are managed in deploy
 - Secrets stay in the host dashboard (Render / Vercel / Neon).
@@ -476,10 +495,9 @@ File: [`frontend/vercel.json`](./frontend/vercel.json)
 
 ## Known limitations
 
-- Permanent live hosting URLs are not claimed in this README unless separately verified after deploy.
+- Free-tier Render instances may sleep / cold-start after idle periods.
 - Frontend is a single-page admin shell (no React Router).
 - Bonus features (Docker Compose, GitHub Actions CD, invoice PDF, S3 uploads, AWS) are not implemented unless added later.
-- Free-tier hosts may sleep / cold-start; local setup remains the reliable demo path.
 
 ---
 

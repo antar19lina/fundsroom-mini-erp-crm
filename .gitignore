@@ -9,4 +9,5 @@ build/
 .DS_Store
 coverage/
 .vite/
+.vercel/
 backend/generated/

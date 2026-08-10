@@ -7,12 +7,17 @@
 
 ## Live deployment status
 
-**Local setup available; permanent deployment not verified.**
+**Deployed and verified (Neon + Render + Vercel).**
 
-Deployment requires connecting this repository to a free hosting provider (see README).  
-No live frontend/backend URLs are claimed here.
+| Item | URL |
+|------|-----|
+| Frontend | https://fundsroom-mini-erp-crm.vercel.app |
+| Backend API | https://fundsroom-api-wszk.onrender.com |
+| Health | https://fundsroom-api-wszk.onrender.com/api/health |
+| API base | https://fundsroom-api-wszk.onrender.com/api |
+| Database | Neon Postgres (`fundsroom-erp-crm`) |
 
-- Health endpoint (local): `http://localhost:5000/api/health`
+Verified live checks: health `200`, login for all four roles, customers/products, stock IN, challan confirm, insufficient-stock `409`.
 
 ## Test credentials (from seed)
 
@@ -41,6 +46,6 @@ Modules: Auth/roles, Customers CRM (search/detail/follow-ups), Products/inventor
 
 ## Known limitations
 
-- Permanent cloud deployment URLs are not verified in this agent environment.
 - Optional bonuses (invoice PDF, S3 product images, AWS) are not implemented.
 - Frontend uses a single `App.jsx` admin shell (no React Router).
+- Free-tier hosts (Render) may cold-start after idle periods.
