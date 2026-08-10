@@ -1,5 +1,3 @@
-Yep — copy **everything inside this block** directly into `README.md`:
-
 ````markdown
 # FundsRoom Mini ERP + CRM
 
