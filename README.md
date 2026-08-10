@@ -1,276 +1,730 @@
-# \# FundsRoom Mini ERP + CRM
+Yep — copy **everything inside this block** directly into `README.md`:
 
-# 
+````markdown
+# FundsRoom Mini ERP + CRM
 
-# A mini ERP + CRM application for managing customers, products, inventory, stock movements, and sales challans with JWT-based authentication and role-based access control.
+## Project Documentation
 
-# 
+FundsRoom Mini ERP + CRM is a full-stack ERP and CRM application for managing customers, products, inventory, stock movements, and sales challans.
 
-# \## Features
+The application provides JWT-based authentication and role-based access control for Admin, Sales, Warehouse, and Accounts users.
 
-# 
+---
 
-# \### Authentication \& Roles
+## 1. Project Objectives
 
-# 
+The main objectives of the project are:
 
-# The application supports four roles:
+- Secure user authentication using JWT
+- Role-based access control
+- Customer relationship management
+- Product and inventory management
+- Stock movement tracking
+- Sales challan management
+- Automatic challan number generation
+- Prevention of negative inventory
+- Product snapshot storage in challans
+- REST APIs with validation and proper HTTP status codes
+- Postman API testing
+- Clean admin-style frontend interface
 
-# 
+---
 
-# \- ADMIN
+## 2. Authentication and Roles
 
-# \- SALES
+The application uses JWT-based authentication.
 
-# \- WAREHOUSE
+Supported roles:
 
-# \- ACCOUNTS
+| Role | Responsibility |
+|---|---|
+| ADMIN | Full administrative access |
+| SALES | Customer and sales challan operations |
+| WAREHOUSE | Product and inventory operations |
+| ACCOUNTS | Access to relevant business records |
 
-# 
+Protected API endpoints require a valid JWT token.
 
-# Demo credentials:
+Role-based middleware prevents users from performing unauthorized operations.
 
-# 
+---
 
-# | Role | Email | Password |
+## 3. Customer CRM Module
 
-# |---|---|---|
+The Customer CRM module provides customer management functionality.
 
-# | Admin | admin@fundsroom.com | Admin@123 |
+### Customer Information
 
-# | Sales | sales@fundsroom.com | Sales@123 |
+- Customer name
+- Mobile number
+- Email
+- Business name
+- GST number
+- Customer type
+- Address
+- Status
+- Follow-up date
+- Notes
 
-# | Warehouse | warehouse@fundsroom.com | Warehouse@123 |
+### Customer Types
 
-# | Accounts | accounts@fundsroom.com | Accounts@123 |
+- Retail
+- Wholesale
+- Distributor
 
-# 
+### Customer Status
 
-# Passwords are stored using bcrypt hashing.
+- Lead
+- Active
+- Inactive
 
-# 
+### Features
 
-# \---
+- Add customer
+- Edit customer
+- Search customer
+- View customer details
+- Add follow-up notes
+- Filter customer records
 
-# 
+---
 
-# \## Customer CRM
+## 4. Product and Inventory Module
 
-# 
+The Product and Inventory module manages products and stock.
 
-# The customer module supports:
+### Product Information
 
-# 
+- Product name
+- SKU/code
+- Category
+- Unit price
+- Current stock
+- Minimum stock alert quantity
+- Warehouse/location
 
-# \- Create customers
+### Features
 
-# \- Edit customers
+- Add product
+- Edit product
+- Search products
+- Stock IN
+- Stock OUT
+- Stock adjustment
+- Stock movement history
 
-# \- Search customers
+### Stock Movement
 
-# \- View customer records
+Stock movements track:
 
-# \- Customer name
+- Product
+- Quantity
+- Movement type
+- Reason/reference
+- Timestamp
+- User information where applicable
 
-# \- Email
+Supported movement types:
 
-# \- Phone
+- IN
+- OUT
+- ADJUSTMENT
 
-# \- Address
+---
 
-# \- Created and updated timestamps
+## 5. Sales Challan Module
 
-# 
+The Sales Challan module allows users to create and manage sales challans.
 
-# Customer creation and editing are restricted to Admin and Sales roles.
+### Challan Information
 
-# 
+- Challan number
+- Customer
+- Products
+- Total quantity
+- Status
+- Created by
+- Created date
 
-# \---
+### Challan Status
 
-# 
+- Draft
+- Confirmed
+- Cancelled
 
-# \## Product \& Inventory Management
+### Challan Workflow
 
-# 
+1. Select a customer.
+2. Select one or more products.
+3. Enter the required quantities.
+4. Create the challan.
+5. Save it as Draft or confirm it.
+6. When confirmed, product stock is reduced.
+7. If stock is insufficient, the transaction is rejected.
 
-# The product and inventory module supports:
+### Product Snapshot
 
-# 
+Each challan stores product snapshot information:
 
-# \- Create products
+- Product name
+- Product SKU
+- Unit price
 
-# \- Product SKU
+This preserves the product information used at the time of the transaction.
 
-# \- Product name
+---
 
-# \- Product description
+## 6. Business Logic
 
-# \- Unit price
+### Automatic Challan Number
 
-# \- Current stock
+Challan numbers are generated automatically.
 
-# \- Search by SKU or product name
+Example:
 
-# \- Initial stock tracking
+```text
+CH-00001
+CH-00002
+CH-00003
+````
 
-# \- Stock IN
+### Stock Reduction
 
-# \- Stock OUT
+When a challan is confirmed, the quantity of each product is deducted from inventory.
 
-# \- Stock ADJUSTMENT
+### Negative Stock Prevention
 
-# \- Stock movement records
+The system checks available stock before confirming a challan.
 
-# 
+If the requested quantity is greater than the available stock, the operation is rejected.
 
-# Admin and Warehouse users can manage products and stock.
+Example:
 
-# 
+```json
+{
+  "error": "Insufficient stock"
+}
+```
 
-# The API prevents stock from becoming negative.
+The API returns HTTP `409 Conflict` for insufficient-stock conditions.
 
-# 
+### Transaction Safety
 
-# \---
+Inventory updates and stock movement records are handled using database transactions to prevent partial updates.
 
-# 
+---
 
-# \## Sales Challans
+## 7. REST API
 
-# 
+The backend provides REST APIs using Express and TypeScript.
 
-# The challan module supports:
+### Authentication
 
-# 
+```text
+POST /api/auth/login
+```
 
-# \- Automatic challan number generation
+Used to authenticate a user and obtain a JWT token.
 
-# \- Customer selection
+### Customers
 
-# \- Multiple products per challan
+```text
+GET    /api/customers
+POST   /api/customers
+PUT    /api/customers/:id
+GET    /api/customers/:id
+POST   /api/customers/:id/follow-ups
+```
 
-# \- Quantity per product
+### Products
 
-# \- Draft challans
+```text
+GET    /api/products
+POST   /api/products
+PUT    /api/products/:id
+POST   /api/products/:id/stock
+GET    /api/products/movements
+```
 
-# \- Confirmed challans
+### Challans
 
-# \- Automatic stock deduction when confirmed
+```text
+GET    /api/challans
+POST   /api/challans
+POST   /api/challans/:id/confirm
+POST   /api/challans/:id/cancel
+```
 
-# \- Insufficient-stock validation
+### Health Check
 
-# \- Product snapshot data
+```text
+GET /api/health
+```
 
-# \- Created-by user tracking
+Example response:
 
-# \- Creation timestamp
+```json
+{
+  "status": "ok",
+  "service": "FundsRoom ERP API"
+}
+```
 
-# \- Confirmation timestamp
+---
 
-# 
+## 8. API Validation and Error Handling
 
-# When a challan is confirmed, the system checks stock availability before deducting inventory.
+The API validates input before database operations.
 
-# 
+Validation includes:
 
-# If stock is insufficient, the API returns an appropriate error and stock is not reduced.
+* Required customer fields
+* Product SKU
+* Product price
+* Stock quantity
+* Challan items
+* Customer existence
+* Product existence
+* Available stock
 
-# 
+HTTP status codes are used appropriately.
 
-# \---
+| Status | Meaning                            |
+| ------ | ---------------------------------- |
+| 200    | Successful request                 |
+| 201    | Resource created                   |
+| 400    | Invalid request                    |
+| 401    | Authentication required or invalid |
+| 403    | Insufficient permissions           |
+| 404    | Resource not found                 |
+| 409    | Business conflict                  |
+| 500    | Server error                       |
 
-# 
+---
 
-# \# Technology Stack
+## 9. Search and Filtering
 
-# 
+Search and filtering are implemented for relevant list APIs.
 
-# \## Frontend
+Examples:
 
-# 
+* Search customers by name, email, or mobile number
+* Search products by name or SKU
+* Filter customers by type/status
+* Pagination where applicable
 
-# \- React
+---
 
-# \- Vite
+## 10. System Architecture
 
-# \- Axios
+```text
+                 React + Vite Frontend
+                          |
+                          | REST API + JWT
+                          |
+                          v
+                Express + TypeScript API
+                          |
+                          | Prisma ORM
+                          |
+                          v
+                    PostgreSQL
+```
 
-# \- JavaScript
+---
 
-# \- CSS
+## 11. Technology Stack
 
-# 
+### Frontend
 
-# \## Backend
+* React
+* Vite
+* JavaScript
+* CSS
 
-# 
+### Backend
 
-# \- Node.js
+* Node.js
+* Express
+* TypeScript
+* JWT
+* bcrypt
 
-# \- Express.js
+### Database
 
-# \- TypeScript
+* PostgreSQL
+* Prisma ORM
 
-# \- JWT
+### API Testing
 
-# \- bcrypt
+* Postman
 
-# \- Prisma ORM
+### Version Control
 
-# 
+* Git
+* GitHub
 
-# \## Database
+---
 
-# 
+## 12. Project Structure
 
-# \- PostgreSQL
+```text
+fundsroom-mini-erp-crm/
+│
+├── backend/
+│   ├── prisma/
+│   ├── src/
+│   ├── generated/
+│   ├── package.json
+│   └── .env.example
+│
+├── frontend/
+│   ├── src/
+│   ├── public/
+│   └── package.json
+│
+├── postman/
+│   └── Mini_ERP_CRM_API.postman_collection.json
+│
+├── docs/
+│
+├── README.md
+└── SUBMISSION.md
+```
 
-# \- Neon PostgreSQL
+---
 
-# 
+## 13. Database
 
-# \---
+The application uses PostgreSQL with Prisma ORM.
 
-# 
+Main database entities include:
 
-# \# Architecture
+* User
+* Customer
+* Product
+* StockMovement
+* Challan
+* ChallanItem
+* FollowUpNote
 
-# 
+Database relationships are defined using Prisma.
 
-# ```text
+Challan items store product snapshot information to preserve historical transaction data.
 
-# React + Vite Frontend
+Database migrations are located at:
 
-# &#x20;       |
+```text
+backend/prisma/migrations/
+```
 
-# &#x20;       | REST API
+---
 
-# &#x20;       v
+## 14. Frontend
 
-# Express + Node.js Backend
+The frontend provides an admin-style interface.
 
-# &#x20;       |
+Main sections include:
 
-# &#x20;       +---- JWT Authentication
+* Login
+* Dashboard
+* Customers
+* Products
+* Stock
+* Stock Movement Log
+* Sales Challans
 
-# &#x20;       |
+The frontend communicates with the backend through REST APIs using JWT authentication.
 
-# &#x20;       +---- Role Based Authorization
+---
 
-# &#x20;       |
+## 15. Environment Variables
 
-# &#x20;       +---- Business Logic
+Environment-specific configuration is stored using `.env`.
 
-# &#x20;       |
+Example:
 
-# &#x20;       v
+```env
+DATABASE_URL=your_postgresql_connection_string
+JWT_SECRET=your_jwt_secret
+PORT=5000
+```
 
-# &#x20;    Prisma ORM
+Real secrets must not be committed to GitHub.
 
-# &#x20;       |
+The project provides `.env.example` as a configuration reference.
 
-# &#x20;       v
+---
 
-# &#x20;PostgreSQL / Neon
+## 16. Local Setup
 
+### Clone Repository
+
+```bash
+git clone https://github.com/antar19lina/fundsroom-mini-erp-crm.git
+cd fundsroom-mini-erp-crm
+```
+
+### Backend Setup
+
+```bash
+cd backend
+npm install
+```
+
+Create a `.env` file using `.env.example`.
+
+Generate Prisma client:
+
+```bash
+npx prisma generate
+```
+
+Run database migrations:
+
+```bash
+npx prisma migrate dev
+```
+
+Seed demo users:
+
+```bash
+npm run seed
+```
+
+Start the backend:
+
+```bash
+npm run dev
+```
+
+Backend URL:
+
+```text
+http://localhost:5000
+```
+
+Health endpoint:
+
+```text
+http://localhost:5000/api/health
+```
+
+### Frontend Setup
+
+Open another terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The Vite terminal will display the frontend URL.
+
+---
+
+## 17. Test Credentials
+
+The following demo accounts are available:
+
+| Role      | Email                                                     | Password      |
+| --------- | --------------------------------------------------------- | ------------- |
+| Admin     | [admin@fundsroom.com](mailto:admin@fundsroom.com)         | Admin@123     |
+| Sales     | [sales@fundsroom.com](mailto:sales@fundsroom.com)         | Sales@123     |
+| Warehouse | [warehouse@fundsroom.com](mailto:warehouse@fundsroom.com) | Warehouse@123 |
+| Accounts  | [accounts@fundsroom.com](mailto:accounts@fundsroom.com)   | Accounts@123  |
+
+These accounts are intended for assignment/demo testing.
+
+---
+
+## 18. Postman Collection
+
+The Postman collection is available at:
+
+```text
+postman/Mini_ERP_CRM_API.postman_collection.json
+```
+
+It contains requests for:
+
+* Health check
+* Login
+* Customer APIs
+* Product APIs
+* Stock movements
+* Challan creation
+* Challan confirmation
+* Insufficient-stock testing
+
+### Postman Testing
+
+1. Import the collection into Postman.
+2. Configure the API base URL.
+3. Run the login request.
+4. Obtain the JWT token.
+5. Use the token for authenticated requests.
+6. Test customer, product, stock, and challan APIs.
+
+---
+
+## 19. Testing Performed
+
+The following core functionality was tested:
+
+### Authentication
+
+* Admin login
+* Sales login
+* Warehouse login
+* Accounts login
+* Unauthorized API access
+
+### Customer Management
+
+* Create customer
+* Update customer
+* Search customer
+* View customer
+* Add follow-up notes
+
+### Product Management
+
+* Create product
+* Update product
+* Search product
+* Stock IN
+* Stock OUT
+* Stock movement history
+
+### Sales Challans
+
+* Create Draft challan
+* Confirm challan
+* Reduce stock after confirmation
+* Prevent negative stock
+* Reject insufficient-stock transactions
+* Cancel challan
+
+### Build
+
+The frontend production build was tested successfully.
+
+---
+
+## 20. Deployment
+
+The application is structured for deployment using free-tier hosting services.
+
+### Frontend
+
+Possible platforms:
+
+* Vercel
+* Netlify
+* Render Static Site
+
+### Backend
+
+Possible platforms:
+
+* Render
+* Railway
+* Fly.io
+
+### Database
+
+Possible platforms:
+
+* Neon
+* Supabase
+* Render PostgreSQL
+
+AWS deployment is optional according to the assignment and is therefore not required for the core implementation.
+
+---
+
+## 21. Security
+
+Security measures implemented include:
+
+* JWT authentication
+* Password hashing using bcrypt
+* Role-based authorization
+* Protected API endpoints
+* Environment-based secret management
+* Input validation
+* Proper HTTP status codes
+* Database transactions for inventory operations
+
+Real database credentials and secrets are not stored in source control.
+
+---
+
+## 22. Assumptions
+
+* PostgreSQL is used as the application database.
+* JWT authentication is used as permitted by the assignment.
+* Demo users are created through the seed script.
+* AWS deployment is optional.
+* The application focuses on the ERP/CRM requirements specified in the assignment.
+
+---
+
+## 23. Known Limitations
+
+* Advanced accounting and payment workflows are outside the current scope.
+* AWS deployment is not required for the core implementation.
+* Invoice PDF generation is an optional bonus feature.
+* AWS S3 product-image upload is an optional bonus feature.
+* Production monitoring and advanced audit infrastructure are outside the assignment scope.
+
+---
+
+## 24. Assignment Deliverables
+
+The repository contains:
+
+* React frontend
+* Express/TypeScript backend
+* PostgreSQL database configuration
+* Prisma schema
+* Database migrations
+* Database seed
+* JWT authentication
+* Role-based access control
+* Customer CRM module
+* Product and inventory module
+* Sales challan module
+* REST APIs
+* Postman collection
+* Project documentation
+* Deployment configuration
+
+---
+
+## 25. Repository
+
+GitHub Repository:
+
+[https://github.com/antar19lina/fundsroom-mini-erp-crm](https://github.com/antar19lina/fundsroom-mini-erp-crm)
+
+Branch:
+
+```text
+main
+```
+
+---
+
+## Author
+
+**Antarlina Balmiki**
+
+GitHub:
+
+[https://github.com/antar19lina](https://github.com/antar19lina)
+
+```
+```
